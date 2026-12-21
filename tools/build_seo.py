@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """בונה דפי חיפוש לגוגל מתוך index.html: דף לכל מוצר, דפי אוספים, sitemap.xml ו-robots.txt.
 הסקריפט רק קורא את index.html ולא משנה אותו, כך שאפשר להריץ אותו אחרי כל עדכון יומי.
-הרצה: python3 tools/build_seo.py   (מתוך תיקיית המאגר)
+הרצה: python3 tools/build_seo.py [תיקיית האתר]   (ברירת מחדל: תיקיית המאגר)
 """
 import html, os, re, sys, datetime
 
 SITE = "https://matzatilabait.com"
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# אפשר להעביר תיקיית אתר אחרת כארגומנט (כך עושה הפעולה האוטומטית בגיטהאב)
+ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "p")
 
 def text(s):

@@ -1,0 +1,38 @@
+# דפי חיפוש לגוגל: בונה דף לכל מוצר, דפי אוספים ומפת אתר מתוך index.html שב-main, ומוסיף אותם ל-main.
+# למה כאן ולא ב-main: העדכון היומי של האתר (mlb/site.py בשרת) מתקן גרסה יחידה ודוחף בכוח ל-main,
+# ולכן כל קובץ שהוא לא כתב נמחק בכל עדכון. הפעולה הזו יושבת בענף ברירת המחדל, רצה כל חצי שעה,
+# ומחזירה את הדפים אם נמחקו. היא לא נוגעת ב-index.html ולא דוחפת בכוח.
+name: seo-pages
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: seo-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: הסקריפט מענף ברירת המחדל
+        uses: actions/checkout@v4
+        with:
+          path: src
+      - name: האתר מ-main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+      - name: בניית הדפים
+        run: python3 src/tools/build_seo.py site
+      - name: הוספה ל-main רק אם משהו השתנה
+        working-directory: site
+        run: |
+          git add -A p sitemap.xml robots.txt
+          if git diff --cached --quiet; then echo "אין שינוי"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "דפי חיפוש לגוגל (אוטומטי)"
+          git push origin HEAD:main
